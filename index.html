@@ -7,7 +7,12 @@
 <title>Arabia Taxi Tracker</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <script>
-try { if (localStorage.getItem("arabiaTaxi:theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+// Restore saved theme before first paint to prevent light/dark flash
+try {
+  if (localStorage.getItem("arabiaTaxi:theme") === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+} catch (e) {}
 </script>
 <style>
 :root {
@@ -32,25 +37,24 @@ try { if (localStorage.getItem("arabiaTaxi:theme") === "dark") document.document
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-bottom: 16px; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.35 var(--font); -webkit-tap-highlight-color: transparent; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--strip); z-index: 30; }
 body.overlay-open { overflow: hidden; }
 [hidden] { display: none !important; }
-.page { max-width: 560px; margin: 0 auto; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 18px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 560px; margin: 0 auto; padding-top: 0; padding-bottom: 18px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within, .cf:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
 .field input:focus-visible, .idbox input:focus-visible, .cf input:focus-visible { outline: 0; }
 
-.brand { background: var(--brand-green); color: var(--on-brand-green); border-radius: 14px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-.badge { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--brand-green-deep); display: grid; place-items: center; }
-.badge .i { width: 19px; height: 19px; stroke-width: 1.8; }
+.brand { background: var(--brand-green); color: var(--on-brand-green); border-radius: 0 0 12px 12px; padding: 6px 10px; display: flex; align-items: center; gap: 7px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+.badge { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--brand-green-deep); display: grid; place-items: center; }
+.badge .i { width: 15px; height: 15px; stroke-width: 1.8; }
 .brand-text { flex: 1; min-width: 0; }
-.brand h1 { margin: 0; font: 800 clamp(17px, 5vw, 19px)/1.15 var(--font); }
-.brand p { margin: 1px 0 0; font: 500 12.5px var(--font); opacity: 0.9; }
-.brand-foot { flex: none; display: flex; gap: 6px; }
-.theme-btn, .help-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 9px 0 7px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.16); color: var(--on-brand-green); font: 700 12.5px var(--font); }
-.theme-btn .i, .help-btn .i { width: 14px; height: 14px; }
+.brand h1 { margin: 0; font: 800 clamp(15px, 4.4vw, 17px)/1.1 var(--font); }
+.brand p { margin: 1px 0 0; font: 500 11px var(--font); opacity: 0.9; }
+.brand-foot { flex: none; display: flex; gap: 5px; }
+.theme-btn, .help-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 7px 0 6px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.16); color: var(--on-brand-green); font: 700 11px var(--font); }
+.theme-btn .i, .help-btn .i { width: 12px; height: 12px; }
 
 .hero-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 1px; }
 .idbox { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px; background: var(--chip); border: 1px solid var(--hr); border-radius: 9px; }
@@ -102,38 +106,63 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
 .pace-box.is-neutral { background: var(--card); }
 .pace-box.is-neutral .p-lbl, .pace-box.is-neutral .p-val { color: var(--muted); }
 
-.days-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 4px; }
-.days-head h3 { margin: 0; font: 700 22px/1.15 var(--font); }
+.days-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 14px 0 6px; }
+.days-head h3 { margin: 0; font: 700 clamp(18px, 5vw, 22px)/1.15 var(--font); white-space: nowrap; }
+.days-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .days-head .unit { font: 600 14px var(--font); color: var(--ink-soft); }
-.legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; font: 500 12.5px var(--font); color: var(--muted); }
+.cum-toggle-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 8px 0 11px; border: 1.5px solid var(--line); border-bottom: 3px solid var(--line); border-radius: 11px; background: var(--card); color: var(--ink); font: 700 12px var(--font); box-shadow: 0 2px 5px rgba(0,0,0,0.12); transition: all 0.16s ease; }
+.cum-toggle-btn:active { transform: translateY(1px); border-bottom-width: 1.5px; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.cum-toggle-btn.is-active { border-color: var(--brand); border-bottom-color: var(--navy); background: var(--card); color: var(--ink); }
+.cum-toggle-btn .sw-track { position: relative; display: inline-flex; align-items: center; width: 42px; height: 22px; border-radius: 999px; background: #9CA3AF; transition: background 0.2s ease; flex: none; padding: 2px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.25); }
+.cum-toggle-btn.is-active .sw-track { background: #1B5E20; }
+:root[data-theme="dark"] .cum-toggle-btn.is-active .sw-track { background: #2E7D32; }
+.cum-toggle-btn .sw-thumb { width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.35); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 2; }
+.cum-toggle-btn.is-active .sw-thumb { transform: translateX(20px); }
+.cum-toggle-btn .sw-state { position: absolute; font: 800 8.5px/1 var(--font); letter-spacing: 0.02em; color: #FFFFFF; text-transform: uppercase; pointer-events: none; transition: opacity 0.15s ease; }
+.cum-toggle-btn .sw-on { left: 5px; opacity: 0; }
+.cum-toggle-btn .sw-off { right: 4px; opacity: 1; }
+.cum-toggle-btn.is-active .sw-on { opacity: 1; }
+.cum-toggle-btn.is-active .sw-off { opacity: 0; }
+body.hide-cum .run-tot { display: none !important; }
+.legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; font: 500 12.5px var(--font); color: var(--muted); }
 .legend .today-key { display: inline-flex; align-items: center; gap: 5px; }
 .legend .today-key[data-off="true"] { visibility: hidden; }
 .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 
-.days { display: flex; flex-direction: column; gap: 6px; }
-.day { display: grid; grid-template-columns: 42px auto auto minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 13px; background: var(--row); scroll-margin-bottom: 64px; box-shadow: 0 0 0 1px rgba(60,120,190,0.05), 0 1px 4px rgba(60,120,190,0.08); }
-.day.is-today { background: var(--row-today); box-shadow: 0 0 0 1px rgba(200,160,0,0.1), 0 1px 4px rgba(200,160,0,0.1); }
-.day.is-off { background: var(--row-off); box-shadow: 0 0 0 1px rgba(200,110,40,0.08), 0 1px 4px rgba(200,110,40,0.08); }
-.dn { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.dn b { font: 800 17px var(--font); display: inline-flex; align-items: flex-start; gap: 2px; font-variant-numeric: tabular-nums; }
+/* Compact daily rows with tight vertical gap and full input visibility */
+.days { display: flex; flex-direction: column; gap: 3px; }
+.day { display: flex !important; align-items: center !important; gap: 4px; padding: 2px 5px; border-radius: 11px; background: var(--row); scroll-margin-bottom: 64px; box-shadow: 0 0 0 1px rgba(60,120,190,0.05), 0 1px 3px rgba(60,120,190,0.08); }
+.day.is-today { background: var(--row-today); box-shadow: 0 0 0 1px rgba(200,160,0,0.1), 0 1px 3px rgba(200,160,0,0.1); }
+.day.is-off { background: var(--row-off); box-shadow: 0 0 0 1px rgba(200,110,40,0.08), 0 1px 3px rgba(200,110,40,0.08); }
+.dn { flex: none; width: 38px; display: flex; flex-direction: column; align-items: center; line-height: 1.02; }
+.dn b { font: 800 15.5px var(--font); display: inline-flex; align-items: flex-start; gap: 2px; font-variant-numeric: tabular-nums; }
 .dn b .dot { margin-top: 2px; }
-.dn span { font: 500 12px var(--font); color: var(--ink-soft); margin-top: 1px; }
-.mid { min-width: 0; }
-.field { display: flex; align-items: center; gap: 6px; min-width: 0; height: 38px; padding: 0 10px; background: var(--field); border-radius: 10px; }
-.field input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ink); font: 700 18px var(--font); text-align: right; padding: 0; font-variant-numeric: tabular-nums; }
-.field input::placeholder { color: var(--ink-soft); opacity: 1; font-weight: 600; }
-.field .cur { font: 600 11px var(--font); letter-spacing: 0.05em; color: var(--muted); }
+.dn span { font: 500 11px var(--font); color: var(--ink-soft); margin-top: 1px; }
+.acts { display: flex !important; align-items: center !important; justify-content: center; gap: 3px; flex: none; height: 34px; margin: 0 !important; padding: 0 !important; }
+.mid { flex: 1 1 auto; min-width: 78px; }
+.field { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; height: 34px; padding: 0 7px; background: var(--field); border-radius: 9px; border: 1px solid var(--line); }
+.field input { flex: 1 1 auto; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ink); font: 800 clamp(16px, 4.3vw, 18.5px) var(--font); text-align: right; padding: 0; font-variant-numeric: tabular-nums; }
+.field input::placeholder { color: var(--ink-soft); opacity: 0.85; font-weight: 700; }
+.field .cur { font: 700 10.5px var(--font); letter-spacing: 0.04em; color: var(--ink-soft); flex: none; }
+
+/* Same-row cumulative total placed right after Off button with locked width & alignment */
+.run-tot { flex: 0 0 68px !important; width: 68px; min-width: 68px; max-width: 68px; align-self: center !important; padding: 0 6px; border-radius: 7px; background: var(--brand-green); color: #FFFFFF; border: 1px solid var(--brand-green-deep); font: 800 12px var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 34px; line-height: 34px; display: inline-flex !important; align-items: center; justify-content: flex-end; box-shadow: 0 1px 3px rgba(0,0,0,0.16); }
+:root[data-theme="dark"] .run-tot { background: #2E7D32; color: #FFFFFF; border-color: #66BB6A; }
+.day.is-today .run-tot { background: #1B5E20; color: #FFFFFF; border-color: #134417; }
+:root[data-theme="dark"] .day.is-today .run-tot { background: #2E7D32; color: #FFFFFF; border-color: #81C784; }
+.day.is-off .run-tot { display: none !important; }
 .day.is-off .field input { text-align: center; color: var(--muted); font-weight: 600; }
 .day.is-off .cur { display: none; }
 .day.invalid .field { box-shadow: inset 0 0 0 2px var(--red); }
 .day.from-calc .field { box-shadow: inset 0 0 0 2px #E0A100; }
-.off-btn { width: 40px; min-width: 40px; height: 38px; padding: 0; border: 0; border-radius: 10px; background: var(--btn); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 3px; font: 600 13px var(--font); }
-.off-btn .i { width: 14px; height: 14px; }
+.off-btn { flex: 0 0 38px !important; align-self: center !important; width: 38px; min-width: 38px; height: 34px; padding: 0; border: 0; border-radius: 9px; background: var(--btn); color: var(--ink); display: inline-flex !important; align-items: center; justify-content: center; gap: 2px; font: 600 11.5px var(--font); }
+.off-btn .i { width: 13px; height: 13px; }
 .day.is-off .off-btn { color: var(--off-ink); }
-.ib { width: 40px; min-width: 40px; height: 38px; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
-.ib .i { width: 16px; height: 16px; }
+.ib { flex: 0 0 34px !important; align-self: center !important; width: 34px; min-width: 34px; height: 34px; line-height: 34px; padding: 0 !important; margin: 0 !important; border: 0; border-radius: 9px; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.ib .i { display: block; flex: none; margin: 0 !important; width: 15px; height: 15px; }
 .ib.calc { background: var(--brand); color: #fff; }
 .ib.sum { background: var(--brand); color: #fff; }
+.ib.sum.is-hidden { visibility: hidden; pointer-events: none; }
 .ib:disabled { opacity: 0.35; box-shadow: none; cursor: not-allowed; }
 .foot-note { margin: 12px 6px 0; text-align: center; font: 500 13px/1.4 var(--font); color: var(--muted); }
 
@@ -152,13 +181,12 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
 .toast.error { background: #A61B2B; color: #fff; }
 
 .sheet { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--page); }
-.sheet-bar { display: flex; align-items: center; justify-content: space-between; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.12); padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px)); }
+.sheet-bar { display: flex; align-items: center; justify-content: space-between; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.12); padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px)); }
 .sheet-bar h2 { margin: 0; font: 700 18px var(--font); }
 .sheet-bar .sub { display: block; font: 500 12px var(--font); color: var(--muted); }
 .icon-btn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--page); color: var(--ink); display: grid; place-items: center; flex: none; }
 .sheet-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px max(12px, env(safe-area-inset-right, 0px)) 12px max(12px, env(safe-area-inset-left, 0px)); }
 
-/* CALCULATOR SHEET STYLES */
 .cf-inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
 .cf-group { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 .cf-group h3 { margin: 0; font: 700 13.5px var(--font); color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em; }
@@ -195,7 +223,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
 .cf-actions { display: flex; gap: 10px; }
 .cf-actions .btn { min-height: 48px; font-size: 16px; }
 
-/* SUMMARY SHEET */
 .sum-table { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px; }
 .sum-table div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font: 500 14px var(--font); }
 .sum-table div:last-child { border-bottom: 0; }
@@ -220,7 +247,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
 .help-row.plain:active { background: transparent; }
 .help-note { margin: 2px 4px 0; text-align: center; font: 500 12.5px/1.4 var(--font); color: var(--muted); }
 
-/* SINGLE-PAGE COMPACT MONTHLY REPORT */
 .paper { max-width: 760px; margin: 0 auto; background: #FFFFFF !important; color: #111827 !important; border: 1px solid #E3E6EC; border-radius: 12px; overflow: hidden; }
 .paper-head { background: #1B5E20 !important; color: #FFFFFF !important; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .paper-head h3 { margin: 0; font: 800 14px/1.15 var(--font); color: #FFFFFF !important; }
@@ -249,7 +275,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
 @media print {
   @page { margin: 4mm; size: A4 portrait; }
   html, body { background: #fff !important; overflow: visible !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
-  body::before { display: none !important; }
   #app, .toast, #help, #calc, #calcSummary, .sheet-bar, .report-actions, .msg { display: none !important; }
   #report { display: block !important; position: static !important; inset: auto !important; background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; z-index: auto !important; }
   #report[hidden] { display: block !important; }
@@ -263,13 +288,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
   .paper table { width: 100% !important; }
   .paper tr { page-break-inside: avoid; }
 }
-.day { display: flex !important; align-items: center; gap: 6px; }
-.dn { flex: none; width: 42px; }
-.acts { display: flex !important; align-items: center; gap: 4px; flex: none; }
-.acts .ib, .off-btn { flex: none; align-self: center; margin: 0; height: 38px; }
-.mid { flex: 1 1 0; min-width: 0; }
-.ib { display: flex !important; align-items: center; justify-content: center; padding: 0; }
-.ib .i { display: block; flex: none; margin: 0; width: 18px; height: 18px; }
 </style>
 </head>
 <body>
@@ -366,7 +384,14 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
 
     <div class="days-head">
       <h3>Daily income</h3>
-      <div class="unit">AED</div>
+      <button class="cum-toggle-btn is-active" id="cumToggleBtn" type="button" role="switch" aria-checked="true" aria-pressed="true" title="Toggle Monthly Income / Day column">
+        <span id="cumToggleText">Monthly Income / Day</span>
+        <span class="sw-track" aria-hidden="true">
+          <span class="sw-state sw-on">ON</span>
+          <span class="sw-state sw-off">OFF</span>
+          <span class="sw-thumb"></span>
+        </span>
+      </button>
     </div>
     <div class="legend">
       <span class="today-key" id="todayKey"><i class="dot"></i>Today</span>
@@ -408,7 +433,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
   <div class="sheet-scroll">
     <div class="cf-inner">
 
-      <!-- WIZARD SECTION -->
       <div id="wizardSection" class="cf-group" style="display:none; border:2px solid var(--brand);">
         <div style="margin-bottom:4px;">
           <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--brand); margin-bottom:4px;">
@@ -435,7 +459,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
         </div>
       </div>
 
-      <!-- FULL FORM SECTION -->
       <div id="fullFormSection" style="display:flex; flex-direction:column; gap:12px;">
         <div class="cf-group">
           <h3>Expenses &amp; Deductions</h3>
@@ -443,7 +466,7 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
           <div class="cf-row"><label for="cHala">Hala Peak</label><div class="cf"><input id="cHala" type="number" inputmode="decimal" step="0.01" data-calc="1"><span class="cur">AED</span></div></div>
           <div class="cf-row"><label for="cTip">Card Tip</label><div class="cf"><input id="cTip" type="number" inputmode="decimal" step="0.01" data-calc="1"><span class="cur">AED</span></div></div>
         </div>
-        
+
         <div class="cf-group">
           <h3>Earnings &amp; Income</h3>
           <div class="cf-row"><label for="cCash">Total Income / Cash</label><div class="cf"><input id="cCash" type="number" inputmode="decimal" step="0.01" data-calc="1"><span class="cur">AED</span></div></div>
@@ -454,14 +477,14 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
           <div class="cf-row"><label for="cDiscount">Careem Discount</label><div class="cf"><input id="cDiscount" type="number" inputmode="decimal" step="0.01" data-calc="1"><span class="cur">AED</span></div></div>
         </div>
       </div>
-      
+
       <div class="cf-total">
         <div class="cf-total-row"><span>Total Income (Cash)</span><b id="rCash">0.00 AED</b></div>
         <div class="cf-total-row"><span>Paid in Careem</span><b id="rCareem">0.00 AED</b></div>
         <div class="cf-total-row"><span>Careem Discount</span><b id="rDiscount">0.00 AED</b></div>
         <div class="cf-total-row cf-total-sum"><span>Total Income</span><b id="rGross">0.00 AED</b></div>
       </div>
-      
+
       <div class="cf-gross">
         <span class="label">Gross Income</span>
         <b id="rGrossBox">0.00 AED</b>
@@ -472,7 +495,7 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
       </div>
 
       <p class="cf-note" id="calcNote">Clean income (net) is added to this day's target automatically.</p>
-      
+
       <div class="cf-actions">
         <button class="btn" id="calcClear" type="button">Clear</button>
         <button class="btn primary" id="calcDone" type="button">Done</button>
@@ -498,7 +521,7 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
   <div class="sheet-scroll">
     <div class="cf-inner">
       <div class="sum-table" id="calcSumTable"></div>
-      
+
       <div class="sum-target">
         <span class="label">Gross Income</span>
         <b id="sGross">0.00 AED</b>
@@ -555,6 +578,7 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
   var THEME_KEY = "arabiaTaxi:theme";
   var CALC_KEY = "arabiaTaxi:calc:";
   var FUEL_KEY = "arabiaTaxi:fuelRate";
+  var CUM_KEY = "arabiaTaxi:showCum";
   var DEFAULT_FUEL = 0.91;
 
   var CONTACTS = [
@@ -787,6 +811,7 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     $("footNote").textContent = s.worked ? plural(s.worked, "day recorded", "days recorded") + " · " + plural(s.off, "off day", "off days") : "Start entering daily income to see statistics.";
   }
 
+  // Render daily rows with cumulative total right after the Off button on active worked rows
   function renderDays() {
     var wrap = $("days");
     var days = daysIn();
@@ -794,18 +819,27 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     var isCurrent = today.getFullYear() === view.y && today.getMonth() === view.m;
     var todayDate = today.getDate();
     var html = "";
+    var runningTotal = 0;
     for (var d = 1; d <= days; d++) {
       var v = getVal(d);
       var isToday = isCurrent && d === todayDate;
       var isOff = v === "off";
+      var isCurrentWorked = (!isOff && v > 0);
+      if (isCurrentWorked) {
+        runningTotal += v;
+      }
       var calc = loadCalc(dayKey(view.y, view.m, d));
-      var val = (!isOff && v > 0) ? v : "";
+      var val = isCurrentWorked ? v : "";
       var cls = "day" + (isToday ? " is-today" : "") + (isOff ? " is-off" : "") + (calc ? " from-calc" : "");
+      var sumCls = "ib sum" + (calc ? "" : " is-hidden");
+      var cumBadge = isCurrentWorked
+        ? '<span class="run-tot" title="Cumulative total up to day ' + d + '">' + fmt(runningTotal) + '</span>'
+        : "";
       html += '<div class="' + cls + '" data-day="' + d + '">' +
         '<div class="dn"><b>' + d + (isToday ? '<i class="dot"></i>' : "") + '</b><span>' + weekday(d) + '</span></div>' +
         '<div class="acts">' +
           '<button class="ib calc" type="button" data-calc-day="' + d + '" aria-label="Calculator for day ' + d + '"' + (isOff ? " disabled" : "") + '>' + icon("calc") + '</button>' +
-          '<button class="ib sum" type="button" data-sum-day="' + d + '" aria-label="Summary for day ' + d + '"' + (calc ? "" : ' style="visibility:hidden"') + '>' + icon("receipt") + '</button>' +
+          '<button class="' + sumCls + '" type="button" data-sum-day="' + d + '" aria-label="Summary for day ' + d + '">' + icon("receipt") + '</button>' +
         '</div>' +
         '<div class="mid">' +
           '<label class="field">' +
@@ -814,6 +848,7 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
           '</label>' +
         '</div>' +
         '<button class="off-btn" type="button" data-off-day="' + d + '">' + (isOff ? icon("undo") + "Undo" : icon("ban") + "Off") + '</button>' +
+        cumBadge +
       '</div>';
     }
     wrap.innerHTML = html;
@@ -856,6 +891,33 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     if (hadCalc) {
       try { localStorage.removeItem(CALC_KEY + k); } catch (err) {}
       renderDays();
+    } else {
+      var wrap = $("days");
+      var totalDays = daysIn();
+      var cum = 0;
+      for (var dayIdx = 1; dayIdx <= totalDays; dayIdx++) {
+        var dayVal = getVal(dayIdx);
+        var isDayOff = (dayVal === "off");
+        var isDayWorked = (!isDayOff && dayVal > 0);
+        if (isDayWorked) {
+          cum += dayVal;
+        }
+        var rowEl = wrap.querySelector('.day[data-day="' + dayIdx + '"]');
+        if (rowEl) {
+          var badgeEl = rowEl.querySelector('.run-tot');
+          if (isDayWorked && !rowEl.classList.contains('is-off')) {
+            if (!badgeEl) {
+              badgeEl = document.createElement('span');
+              badgeEl.className = 'run-tot';
+              rowEl.appendChild(badgeEl);
+            }
+            badgeEl.textContent = fmt(cum);
+            badgeEl.title = "Cumulative total up to day " + dayIdx;
+          } else if (badgeEl) {
+            badgeEl.remove();
+          }
+        }
+      }
     }
     renderHero();
   });
@@ -909,7 +971,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     } catch (e) {}
   }
 
-  /* CALCULATOR LOGIC & WIZARD */
   function loadCalc(k) {
     try { return JSON.parse(localStorage.getItem(CALC_KEY + k)); } catch (e) { return null; }
   }
@@ -1119,14 +1180,14 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     applyCalc();
     closeCalc();
   });
-  
+
   $("calcDone").addEventListener("click", function () {
     applyCalc();
     var k = calcCtx ? dayKey(calcCtx.y, calcCtx.m, calcCtx.d) : null;
     closeCalc();
     toast(k && loadCalc(k) ? "Saved and added to day's target" : "Cleared");
   });
-  
+
   $("calcClear").addEventListener("click", function() {
     ["cSalik", "cHala", "cTip", "cCash", "cTrips", "cBook", "cKm", "cCareem", "cDiscount"].forEach(function (id) { $(id).value = ""; });
     applyCalc();
@@ -1139,7 +1200,25 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     closeCalcSummary();
     if (d) openCalc(d);
   });
-  $("calcSumCopy").addEventListener("click", async function () {
+
+  function copyToClipboard(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  $("calcSumCopy").addEventListener("click", function () {
     if (!sumCtx) return;
     var c = loadCalc(dayKey(sumCtx.y, sumCtx.m, sumCtx.d));
     if (!c) return;
@@ -1153,8 +1232,8 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
       "*Total Deductions:* " + fmt(r.ded) + "\n" +
       "*Gross Income:* " + fmt(r.gross) + "\n" +
       "✅ *Clean Income (Target):* " + fmt(r.net) + " AED";
-    try { await navigator.clipboard.writeText(text); toast("Copied WhatsApp summary"); }
-    catch (e) { toast("Copy not available", "error"); }
+    if (copyToClipboard(text)) toast("Copied WhatsApp summary");
+    else toast("Copy not available", "error");
   });
 
   document.querySelectorAll("#calc input[data-calc]").forEach(function (el) {
@@ -1170,7 +1249,6 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     applyCalc();
   });
 
-  /* HELP & REPORT */
   function openHelp() {
     opener = document.activeElement;
     var list = $("helpList");
@@ -1325,11 +1403,32 @@ button:focus-visible, a:focus-visible, .idbox:focus-within, .field:focus-within,
     if (navigator.share) {
       try { await navigator.share({ title: "Report", text: text }); return; } catch (e) {}
     }
-    await navigator.clipboard.writeText(text);
-    toast("Copied to clipboard");
+    if (copyToClipboard(text)) toast("Copied to clipboard");
+    else toast("Copy not available", "error");
+  });
+
+  function isCumVisible() {
+    try { return localStorage.getItem(CUM_KEY) !== "false"; } catch (e) { return true; }
+  }
+  function syncCumUI() {
+    var on = isCumVisible();
+    document.body.classList.toggle("hide-cum", !on);
+    var btn = $("cumToggleBtn");
+    if (btn) {
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-checked", on ? "true" : "false");
+    }
+  }
+  $("cumToggleBtn").addEventListener("click", function () {
+    var next = !isCumVisible();
+    try { localStorage.setItem(CUM_KEY, next ? "true" : "false"); } catch (e) {}
+    syncCumUI();
+    toast(next ? "Monthly cumulative column shown" : "Monthly cumulative column hidden");
   });
 
   syncThemeUI();
+  syncCumUI();
   restoreId();
   loadData();
   render();
